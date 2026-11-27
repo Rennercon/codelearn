@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/codelearn
+    username: codelearn
+    password: codelearn
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    # для продакшена задать через переменную окружения JWT_SECRET (минимум 32 символа)
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-123456}
+    expiration-hours: 24
+  cors:
+    allowed-origin: http://localhost:5173
+  runner:
+    # docker - запуск в контейнере, local - просто python3 на машине (только для отладки!)
+    mode: docker
+    image: python:3.12-alpine
+    timeout-seconds: 3
+    memory: 128m
+    cpus: 0.5
+    max-parallel: 4
+    max-output-bytes: 65536

@@ -1,0 +1,10 @@
+# Профиль для запуска без PostgreSQL: база в памяти
+spring:
+  datasource:
+    url: jdbc:h2:mem:codelearn;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+
+app:
+  runner:
+    mode: local

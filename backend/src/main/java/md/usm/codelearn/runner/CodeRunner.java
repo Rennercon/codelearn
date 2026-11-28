@@ -104,7 +104,12 @@ public class CodeRunner {
                 return new RunResult(readLimited(outFile), "Превышено время выполнения", -1, true);
             }
 
-            return new RunResult(readLimited(outFile), readLimited(errFile), process.exitValue(), false);
+            // убираем из текста ошибки путь к временной папке, чтобы студент видел просто main.py
+            String error = readLimited(errFile)
+                    .replace(dir.toRealPath() + "/", "")
+                    .replace(dir.toAbsolutePath() + "/", "")
+                    .replace("/code/", "");
+            return new RunResult(readLimited(outFile), error, process.exitValue(), false);
         } catch (IOException e) {
             log.error("Ошибка при запуске кода", e);
             return new RunResult("", "Не удалось запустить код", -1, false);

@@ -1,0 +1,59 @@
+# Запуск всего проекта: docker compose -f docker-compose.prod.yml up -d --build
+# Перед запуском скопируйте .env.example в .env и заполните его.
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: codelearn
+      POSTGRES_USER: codelearn
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codelearn"]
+      interval: 5s
+      retries: 10
+
+  # просто скачивает образ Python заранее, чтобы первая проверка не ждала загрузки
+  runner-image:
+    image: python:3.12-alpine
+    command: ["true"]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      runner-image:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/codelearn
+      SPRING_DATASOURCE_USERNAME: codelearn
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Задайте JWT_SECRET в .env}
+      ALLOW_TEACHER_REGISTRATION: ${ALLOW_TEACHER_REGISTRATION:-false}
+      TEACHER_NAME: ${TEACHER_NAME:-Преподаватель}
+      TEACHER_EMAIL: ${TEACHER_EMAIL:-}
+      TEACHER_PASSWORD: ${TEACHER_PASSWORD:-}
+      RUNNER_MODE: docker
+      RUNNER_WORK_DIR: /tmp/codelearn-runs
+    volumes:
+      # бэкенд запускает контейнеры с решениями через Docker хоста
+      - /var/run/docker.sock:/var/run/docker.sock
+      # папка с кодом решений должна быть по одному и тому же пути
+      # и в контейнере бэкенда, и на хосте - иначе docker не найдёт файл
+      - /tmp/codelearn-runs:/tmp/codelearn-runs
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${PORT:-80}:80"
+
+volumes:
+  pgdata:

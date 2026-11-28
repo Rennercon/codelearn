@@ -4,6 +4,7 @@
 
 - [backend](backend/) — серверная часть: Java 21, Spring Boot, PostgreSQL
 - [frontend](frontend/) — интерфейс: React, TypeScript, Monaco Editor
+- [DEPLOY.md](DEPLOY.md) — запуск на сервере (AWS / Windows) через Docker Compose
 
 ## Быстрый запуск для разработки
 

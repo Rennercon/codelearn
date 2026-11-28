@@ -16,6 +16,14 @@ spring:
     enabled: true
 
 app:
+  registration:
+    # можно ли зарегистрироваться преподавателем самому (на сервере лучше выключить)
+    allow-teacher: ${ALLOW_TEACHER_REGISTRATION:true}
+  # если задан email, при запуске создаётся аккаунт преподавателя (если его ещё нет)
+  initial-teacher:
+    name: ${TEACHER_NAME:Преподаватель}
+    email: ${TEACHER_EMAIL:}
+    password: ${TEACHER_PASSWORD:}
   jwt:
     # для продакшена задать через переменную окружения JWT_SECRET (минимум 32 символа)
     secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-123456}
@@ -24,7 +32,10 @@ app:
     allowed-origin: http://localhost:5173
   runner:
     # docker - запуск в контейнере, local - просто python3 на машине (только для отладки!)
-    mode: docker
+    mode: ${RUNNER_MODE:docker}
+    # папка для временных файлов с кодом; когда бэкенд сам в контейнере,
+    # она должна быть по тому же пути и на сервере (см. docker-compose.prod.yml)
+    work-dir: ${RUNNER_WORK_DIR:${java.io.tmpdir}}
     image: python:3.12-alpine
     timeout-seconds: 3
     memory: 128m

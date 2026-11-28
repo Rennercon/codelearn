@@ -29,4 +29,7 @@ public class AuthDto {
 
     public record AuthResponse(String token, UserResponse user) {
     }
+
+    public record SettingsResponse(boolean allowTeacherRegistration) {
+    }
 }

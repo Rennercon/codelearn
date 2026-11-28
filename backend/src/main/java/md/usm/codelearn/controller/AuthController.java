@@ -25,6 +25,11 @@ public class AuthController {
         return authService.login(request);
     }
 
+    @GetMapping("/settings")
+    public SettingsResponse settings() {
+        return new SettingsResponse(authService.isTeacherRegistrationAllowed());
+    }
+
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal User user) {
         return UserResponse.from(user);

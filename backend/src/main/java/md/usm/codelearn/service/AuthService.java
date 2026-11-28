@@ -5,6 +5,8 @@ import md.usm.codelearn.dto.AuthDto.*;
 import md.usm.codelearn.entity.User;
 import md.usm.codelearn.repository.UserRepository;
 import md.usm.codelearn.security.JwtService;
+import md.usm.codelearn.entity.Role;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    @Value("${app.registration.allow-teacher}")
+    private boolean allowTeacherRegistration;
+
+    public boolean isTeacherRegistrationAllowed() {
+        return allowTeacherRegistration;
+    }
+
     public AuthResponse register(RegisterRequest request) {
+        if (request.role() == Role.TEACHER && !allowTeacherRegistration) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Регистрация преподавателей закрыта");
+        }
         String email = request.email().trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Пользователь с таким email уже существует");

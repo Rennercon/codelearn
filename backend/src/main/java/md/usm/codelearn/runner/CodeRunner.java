@@ -34,6 +34,7 @@ public class CodeRunner {
     private static final int DOCKER_STARTUP_SECONDS = 3;
 
     private final String mode;
+    private final Path workDir;
     private final String image;
     private final int timeoutSeconds;
     private final String memory;
@@ -42,6 +43,7 @@ public class CodeRunner {
     private final Semaphore semaphore;
 
     public CodeRunner(@Value("${app.runner.mode}") String mode,
+                      @Value("${app.runner.work-dir}") String workDir,
                       @Value("${app.runner.image}") String image,
                       @Value("${app.runner.timeout-seconds}") int timeoutSeconds,
                       @Value("${app.runner.memory}") String memory,
@@ -49,6 +51,7 @@ public class CodeRunner {
                       @Value("${app.runner.max-parallel}") int maxParallel,
                       @Value("${app.runner.max-output-bytes}") int maxOutputBytes) {
         this.mode = mode;
+        this.workDir = Path.of(workDir);
         this.image = image;
         this.timeoutSeconds = timeoutSeconds;
         this.memory = memory;
@@ -71,7 +74,8 @@ public class CodeRunner {
 
         Path dir = null;
         try {
-            dir = Files.createTempDirectory("run-");
+            Files.createDirectories(workDir);
+            dir = Files.createTempDirectory(workDir, "run-");
             Path codeFile = dir.resolve("main.py");
             Path inputFile = dir.resolve("input.txt");
             Path outFile = dir.resolve("out.txt");

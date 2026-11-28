@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useFetch } from '../api'
 import { useAuth } from '../auth'
 import type { Role } from '../types'
 
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role>('STUDENT')
   const [error, setError] = useState('')
+  const { data: settings } = useFetch<{ allowTeacherRegistration: boolean }>('/auth/settings')
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -39,13 +41,15 @@ export default function RegisterPage() {
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
         <span className="hint">Не меньше 6 символов</span>
       </label>
-      <label>
-        Я
-        <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          <option value="STUDENT">Студент</option>
-          <option value="TEACHER">Преподаватель</option>
-        </select>
-      </label>
+      {settings?.allowTeacherRegistration && (
+        <label>
+          Я
+          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            <option value="STUDENT">Студент</option>
+            <option value="TEACHER">Преподаватель</option>
+          </select>
+        </label>
+      )}
       {error && <p className="error">{error}</p>}
       <button className="btn">Зарегистрироваться</button>
       <p className="muted">
